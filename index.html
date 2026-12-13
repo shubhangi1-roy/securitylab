@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Security Monitoring Lab</title>
+
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #131e30;
+  --panel2: #18263a;
+  --text: #e8eef8;
+  --muted: #9aabc1;
+  --accent: #42d6b0;
+  --blue: #65aaff;
+  --border: #263750;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 250px;
+  background: #0e1929;
+  border-right: 1px solid var(--border);
+  padding: 25px 16px;
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  overflow-y: auto;
+}
+.brand { font-size: 18px; font-weight: bold; line-height: 1.5; }
+.brand span { color: var(--accent); }
+.small { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.nav-title {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 35px 10px 12px;
+}
+.nav a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 12px 11px;
+  border-radius: 8px;
+  margin: 4px 0;
+  font-size: 14px;
+}
+.nav a:hover, .nav a.active {
+  background: var(--panel2);
+  color: var(--accent);
+}
+.main {
+  margin-left: 250px;
+  width: calc(100% - 250px);
+  padding: 35px;
+  max-width: 1500px;
+}
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.tag {
+  color: var(--accent);
+  background: #12352f;
+  border: 1px solid #236657;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+h1 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 12px; }
+h2 { font-size: 23px; margin-top: 0; }
+h3 { font-size: 16px; }
+p { color: var(--muted); line-height: 1.7; }
+.hero {
+  background: linear-gradient(130deg, #142a40, #122c32);
+  border: 1px solid #294b5b;
+  border-radius: 17px;
+  padding: 32px;
+  margin-bottom: 25px;
+}
+.hero p { max-width: 760px; }
+.hero .tag { display: inline-block; margin-bottom: 18px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 35px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 20px;
+}
+.stat { font-size: 25px; font-weight: bold; color: var(--accent); }
+.stat-label { color: var(--muted); font-size: 13px; margin-top: 7px; }
+.section {
+  scroll-margin-top: 25px;
+  margin: 38px 0;
+}
+.phase-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 15px;
+}
+.phase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.phase-number {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.status {
+  color: #8ce9c9;
+  background: #12372f;
+  border: 1px solid #286c59;
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 6px 10px;
+}
+ul { color: var(--muted); line-height: 1.9; padding-left: 22px; }
+.info {
+  background: #10263a;
+  border-left: 3px solid var(--blue);
+  border-radius: 5px;
+  padding: 13px 16px;
+  color: #c9d9ed;
+  line-height: 1.7;
+  margin-top: 15px;
+  font-size: 14px;
+}
+.warning {
+  background: #342a18;
+  border-left: 3px solid #e6b65b;
+  color: #f1d9a6;
+}
+code {
+  color: #8ce9c9;
+  background: #0a1421;
+  padding: 3px 6px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: #08111d;
+  border: 1px solid var(--border);
+  padding: 15px;
+  border-radius: 8px;
+  overflow-x: auto;
+  color: #9debd3;
+  line-height: 1.6;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 15px;
+  font-size: 14px;
+}
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+th { color: var(--accent); }
+td { color: var(--muted); }
+footer {
+  border-top: 1px solid var(--border);
+  padding: 25px 0;
+  margin-top: 55px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.menu-btn {
+  display: none;
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 12px;
+}
+@media(max-width: 900px) {
+  .sidebar { width: 215px; }
+  .main { margin-left: 215px; width: calc(100% - 215px); padding: 25px; }
+  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media(max-width: 650px) {
+  .sidebar {
+    display: none;
+    z-index: 10;
+    width: 250px;
+    box-shadow: 10px 0 30px #0008;
+  }
+  .sidebar.open { display: block; }
+  .main { margin-left: 0; width: 100%; padding: 18px; }
+  .menu-btn { display: inline-block; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .hero { padding: 23px; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">SECURITY<span>LAB</span></div>
+  <div class="small">Cybersecurity Project Portfolio</div>
+
+  <div class="nav-title">Navigation</div>
+  <nav class="nav">
+    <a href="#home" class="active">Overview</a>
+    <a href="#phase1">01 · Lab Setup</a>
+    <a href="#phase2">02 · Vulnerability Assessment</a>
+    <a href="#phase3">03 · IAM</a>
+    <a href="#phase4">04 · Network Security</a>
+    <a href="#phase5">05 · Logging & Monitoring</a>
+    <a href="#phase6">06 · Database Security</a>
+    <a href="#about">About Project</a>
+  </nav>
+</aside>
+
+<main class="main" id="home">
+  <div class="topline">
+    <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
+    <span class="tag">CYBERSECURITY LAB PROJECT</span>
+  </div>
+
+  <section class="hero">
+    <span class="tag">PROJECT PORTFOLIO</span>
+    <h1>Enterprise Security Monitoring &amp; Vulnerability Assessment Lab</h1>
+    <p>
+      A hands-on cybersecurity lab focused on assessing vulnerabilities,
+      managing user access, securing networks, monitoring system activity
+      and understanding database security.
+    </p>
+    <p><strong>Project type:</strong> Practical cybersecurity lab</p>
+  </section>
+
+  <h2>Project Overview</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="stat">06</div>
+      <div class="stat-label">Project phases</div>
+    </div>
+    <div class="card">
+      <div class="stat">Nmap</div>
+      <div class="stat-label">Primary assessment tool</div>
+    </div>
+    <div class="card">
+      <div class="stat">Ubuntu</div>
+      <div class="stat-label">Server environment</div>
+    </div>
+  </div>
+
+  <section class="section" id="phase1">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 01</div>
+          <h2>Lab Environment Setup</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Prepare a controlled lab environment for cybersecurity practice.</p>
+      <h3>Environment</h3>
+      <ul>
+        <li>Ubuntu Linux server used as the assessment target.</li>
+        <li>Kali Linux used for security testing.</li>
+        <li>Virtual lab environment used for practical exercises.</li>
+      </ul>
+      <div class="info">
+        The lab was prepared to practise security assessment and monitoring
+        in an authorised environment.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="phase2">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 02</div>
+          <h2>Vulnerability Assessment</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Identify exposed services and review potential security weaknesses on the Ubuntu server.</p>
+
+      <h3>Tools and commands</h3>
+      <ul>
+        <li>Nmap service and version detection.</li>
+        <li>Nmap default scripts and Vulners script lookup.</li>
+        <li>Ubuntu package version verification.</li>
+        <li>SSH configuration review.</li>
+      </ul>
+
+      <h3>Scan command used</h3>
+      <pre>nmap -sV -sC --script vulners -oN ubuntu_scan.txt 10.0.2.3</pre>
+
+      <h3>Observed results</h3>
+      <table>
+        <tr><th>Item</th><th>Observed result</th></tr>
+        <tr><td>Target IP</td><td>10.0.2.3</td></tr>
+        <tr><td>Host status</td><td>Up</td></tr>
+        <tr><td>Open TCP port</td><td>22 - SSH</td></tr>
+        <tr><td>Other scanned TCP ports</td><td>999 closed</td></tr>
+        <tr><td>OpenSSH package</td><td>1:10.2p1-2ubuntu3.8</td></tr>
+        <tr><td>Scan output</td><td>ubuntu_scan.txt</td></tr>
+      </table>
+
+      <h3>SSH configuration reviewed</h3>
+      <table>
+        <tr><th>Setting</th><th>Observed value</th></tr>
+        <tr><td>MaxAuthTries</td><td>6</td></tr>
+        <tr><td>PermitRootLogin</td><td>prohibit-password</td></tr>
+        <tr><td>PasswordAuthentication</td><td>yes</td></tr>
+        <tr><td>PubkeyAuthentication</td><td>yes</td></tr>
+      </table>
+
+      <div class="info">
+        Nmap returned potential CVE matches based on detected service
+        information. These were treated as unconfirmed findings requiring
+        validation, not as proof of exploitable vulnerabilities.
+      </div>
+      <div class="info warning">
+        Greenbone/OpenVAS was not used because of setup and service
+        connectivity issues. Nmap was used as the primary assessment tool.
+        Nmap is not a complete replacement for a dedicated vulnerability scanner.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="phase3">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 03</div>
+          <h2>Identity and Access Management (IAM)</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Understand and apply access control so users receive only the permissions they need.</p>
+      <h3>Project topics</h3>
+      <ul>
+        <li>User account management.</li>
+        <li>Groups and permission management.</li>
+        <li>Access control and least privilege.</li>
+        <li>Administrative access and permission checks.</li>
+      </ul>
+      <div class="info warning">
+        Add your exact user names, group names, commands and access-test
+        results here before publishing. Only list actions you actually performed.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="phase4">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 04</div>
+          <h2>Network Security</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Understand network exposure and apply security controls to protect communication.</p>
+      <h3>Project topics</h3>
+      <ul>
+        <li>Network and port assessment.</li>
+        <li>Firewall configuration and rule checking.</li>
+        <li>Remote access security.</li>
+        <li>Network connectivity and security testing.</li>
+      </ul>
+      <div class="info warning">
+        Add the firewall rules, tools, network tests and actual results from
+        your Phase 4 work here. Do not claim a test unless you completed it.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="phase5">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 05</div>
+          <h2>Logging and Security Monitoring</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Inspect system activity and identify failed SSH login attempts.</p>
+
+      <h3>What was performed</h3>
+      <ul>
+        <li>Used <code>journalctl</code> to inspect Ubuntu system and SSH logs.</li>
+        <li>Reviewed SSH authentication activity.</li>
+        <li>Observed failed login attempts involving the testuser account.</li>
+        <li>Saved monitoring output for project documentation.</li>
+      </ul>
+
+      <h3>Evidence file</h3>
+      <pre>/home/labadmin/phase5_monitoring_audit.txt</pre>
+
+      <h3>Alert script experiment</h3>
+      <p>
+        A script named <code>ssh_alert_check.sh</code> was tested to count
+        failed SSH login attempts. It encountered syntax errors and was
+        removed. The script was not successfully implemented.
+      </p>
+
+      <div class="info">
+        Wazuh and Windows Event Viewer were not installed or used.
+        Ubuntu's built-in logging tools were used for this phase.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="phase6">
+    <div class="phase-card">
+      <div class="phase-head">
+        <div>
+          <div class="phase-number">PHASE 06</div>
+          <h2>Database Security</h2>
+        </div>
+        <span class="status">Completed</span>
+      </div>
+      <p><strong>Objective:</strong> Understand how databases are protected against unauthorised access and unsafe operations.</p>
+      <h3>Topics covered in this phase</h3>
+      <ul>
+        <li>Database and DBMS fundamentals.</li>
+        <li>SQL basics and SQL injection risks.</li>
+        <li>Database users, roles and permissions.</li>
+        <li>Authentication and least-privilege access.</li>
+        <li>Encryption, backups and auditing.</li>
+        <li>Database security and hardening.</li>
+      </ul>
+      <div class="info warning">
+        Add the exact database software, commands, access tests and backup
+        results you completed. Update this section to match your actual lab work.
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="phase-card">
+      <div class="phase-number">ABOUT THE PROJECT</div>
+      <h2>Project Purpose</h2>
+      <p>
+        This project demonstrates practical learning across key cybersecurity
+        areas: vulnerability assessment, identity and access management,
+        network security, security monitoring and database protection.
+      </p>
+      <h3>Tools and technologies</h3>
+      <ul>
+        <li>Kali Linux</li>
+        <li>Ubuntu Linux</li>
+        <li>Nmap</li>
+        <li>Linux command line and journalctl</li>
+        <li>SQL and database security concepts</li>
+      </ul>
+      <div class="info">
+        This is a lab and portfolio demonstration. It is not a live enterprise
+        monitoring service. Findings and capabilities are limited to the work
+        actually performed and documented.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Enterprise Security Monitoring &amp; Vulnerability Assessment Lab
+    <br><br>
+    Educational cybersecurity project · Testing performed in an authorised lab
+  </footer>
+</main>
+</div>
+
+<script>
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+document.querySelectorAll(".nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav a").forEach(item =>
+      item.classList.remove("active")
+    );
+    link.classList.add("active");
+    document.getElementById("sidebar").classList.remove("open");
+  });
+});
+</script>
+</body>
+</html>
